@@ -28,7 +28,7 @@ jobs:
         with:
           username: ${{ github.repository_owner }}
           file: dist/trophy.svg
-          token: ${{ secrets.TROPHY_PAT }}
+          token: ${{ secrets.TROPHY_PAT || secrets.GITHUB_TOKEN }}
           theme: algolia
           max-rows: 1
           margin-width: 8
