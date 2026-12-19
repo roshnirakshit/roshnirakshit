@@ -20,15 +20,29 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      - name: Check TROPHY_PAT secret
+        id: check_token
+        env:
+          TROPHY_PAT: ${{ secrets.TROPHY_PAT }}
+        run: |
+          if [ -z "$TROPHY_PAT" ]; then
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::TROPHY_PAT secret is not set. Add a Personal Access Token as secret TROPHY_PAT to generate trophy.svg."
+          else
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository
+        if: steps.check_token.outputs.has_token == 'true'
         uses: actions/checkout@v4
 
       - name: generate trophy.svg
+        if: steps.check_token.outputs.has_token == 'true'
         uses: Erik-Donath/github-profile-trophy@feature/generate-svg
         with:
           username: ${{ github.repository_owner }}
           file: dist/trophy.svg
-          token: ${{ secrets.TROPHY_PAT || secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.TROPHY_PAT }}
           theme: algolia
           max-rows: 1
           margin-width: 8
@@ -37,6 +51,7 @@ jobs:
           no-frame: false
 
       - name: push trophy.svg to the output branch
+        if: steps.check_token.outputs.has_token == 'true'
         uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
           target_branch: trophy-output
